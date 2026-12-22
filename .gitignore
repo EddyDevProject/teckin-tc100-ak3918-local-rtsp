@@ -1,0 +1,9 @@
+*.bin
+*.sqsh
+*.auth
+backup*/
+work/
+*.ini
+*.conf
+credenziali*
+.DS_Store
