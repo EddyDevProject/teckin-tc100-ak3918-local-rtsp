@@ -24,3 +24,12 @@ The stock `wifi_driver.sh` loads it, but the SD hack works with `otg-hs.ko` and 
 Login takes several seconds on this camera. Automation needs a generous timeout, or it disconnects
 before the command is sent. `/etc/shadow` links to `/etc/jffs2/shadow`, so a password set with
 `passwd` survives reboots.
+
+## Night vision
+Without the SD scripts the IR LEDs turned on at dusk but the picture stayed black: the RTSP server
+drives the LED but the IR-cut filter stayed in front of the sensor. `local_start.sh` now pulses
+`/sys/user-gpio/gpio-ircut_a` (night) or `gpio-ircut_b` (day) whenever `/var/run/vday` changes.
+
+## Flashing without the SD card
+Stop the loops started by `local_start.sh`, stop the programs running from `/usr`, unmount it
+lazily and write. `flash_tool` and the shell tools live outside `/usr`. Done once successfully.

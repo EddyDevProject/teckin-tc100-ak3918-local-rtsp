@@ -27,6 +27,7 @@ This repo holds only scripts and notes. It contains no firmware, third-party bin
 | RTSP `video1_unicast` (H.264, 640x360) | works |
 | RTSP password | enforced |
 | Date/time overlay (Europe/Rome) | works |
+| Night vision (IR LEDs and IR-cut filter) | night works; automatic return to day not yet observed |
 | ONVIF, port 8081 | answers device information |
 | Telnet | works |
 | Web UI, vendor app and cloud | removed |
@@ -54,7 +55,7 @@ This repo holds only scripts and notes. It contains no firmware, third-party bin
    Do not cut power. It reboots 90 s after `RESULT OK`.
 7. **Unplug, remove the SD, plug in,** wait two minutes. A boot log is written to `/etc/jffs2/boot.log`.
 
-To flash again later, boot from the SD: without it, the running system restarts services from `/usr`.
+To flash again later there is no need for the SD: use `scripts/do_flash_live.sh` (see its header).
 
 To copy a file to the camera: there `nc -l -p 9999 > /tmp/name`, on the host `nc CAMERA_IP 9999 < name`.
 

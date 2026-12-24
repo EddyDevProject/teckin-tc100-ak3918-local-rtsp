@@ -36,4 +36,24 @@ monvifd -p 8081 -r 554 -en2 1 -hwn AK3918 -vnn Anyka -dn Teckin -mod TC100 \
 	-rp1 video0_unicast -vw1 1280 -vh1 720 -vc1 H265 -vcb1 1500 -fps1 16 \
 	-rp2 video1_unicast -vw2 352 -vh2 200 -vc2 H264 -vcb1 250 -fps1 8 >/dev/null 2>&1 &
 
+# Il server video accende il LED infrarosso ma non sposta il filtro davanti al sensore:
+# lo si muove qui ogni volta che cambia /var/run/vday (1 = giorno, 0 = notte)
+ircut_pulse() {
+	echo 0 > /sys/user-gpio/gpio-ircut_a
+	echo 0 > /sys/user-gpio/gpio-ircut_b
+	echo 1 > /sys/user-gpio/gpio-ircut_$1
+	sleep 1
+	echo 0 > /sys/user-gpio/gpio-ircut_$1
+}
+(last=
+while true; do
+	day=$(cat /var/run/vday 2>/dev/null)
+	if [ -n "$day" ] && [ "$day" != "$last" ]; then
+		sleep 3
+		if [ "$day" = 1 ]; then ircut_pulse b; else ircut_pulse a; fi
+		last=$day
+	fi
+	sleep 5
+done) &
+
 (sleep 60; { date; ifconfig wlan0; wpa_cli -iwlan0 status | grep -E 'wpa_state|ip_address'; ps | grep -E '[v]4l2|[m]onvifd|[t]elnetd|[u]dhcpc' | sed 's/-U [^ ]*/-U ***/'; } > /etc/jffs2/boot.log 2>&1) &
